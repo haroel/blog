@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>隐私权政策 - Cocos Creator 游戏资源性能分析插件</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.8;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      color: white;
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.85;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 24px 60px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 36px 40px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      color: #1a73e8;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e8f0fe;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 .icon {
+      font-size: 1.3rem;
+    }
+
+    .card p {
+      color: #555;
+      margin-bottom: 12px;
+      font-size: 0.97rem;
+    }
+
+    .card ul {
+      padding-left: 20px;
+      color: #555;
+      font-size: 0.97rem;
+    }
+
+    .card ul li {
+      margin-bottom: 8px;
+    }
+
+    .highlight-box {
+      background: #e8f5e9;
+      border-left: 4px solid #43a047;
+      border-radius: 6px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      color: #2e7d32;
+      font-size: 0.95rem;
+    }
+
+    .warning-box {
+      background: #e8f0fe;
+      border-left: 4px solid #1a73e8;
+      border-radius: 6px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      color: #1a237e;
+      font-size: 0.95rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .badge {
+      background: #e8f0fe;
+      color: #1a73e8;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .badge.green {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      margin-top: 12px;
+    }
+
+    table th {
+      background: #f0f4ff;
+      color: #1a73e8;
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #555;
+      vertical-align: top;
+    }
+
+    table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table tr:hover td {
+      background: #fafafa;
+    }
+
+    .update-date {
+      text-align: center;
+      color: #999;
+      font-size: 0.88rem;
+      margin-top: 40px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: #aaa;
+      font-size: 0.85rem;
+      border-top: 1px solid #eee;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.4rem;
+      }
+      .card {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎮 隐私权政策</h1>
+    <p>Cocos Creator 游戏资源性能分析插件</p>
+  </header>
+
+  <div class="container">
+
+    <!-- 概述 -->
+    <div class="card">
+      <h2><span class="icon">📋</span>概述</h2>
+      <p>
+        感谢您使用 <strong>Cocos Creator 游戏资源性能分析插件</strong>。
+        本隐私权政策旨在说明本插件如何处理您的数据。
+      </p>
+      <div class="highlight-box">
+        ✅ 本插件<strong>不收集、不存储、不上传</strong>任何用户个人信息或项目数据。
+        所有分析操作均在您的本地设备上完成。
+      </div>
+    </div>
+
+    <!-- 插件功能说明 -->
+    <div class="card">
+      <h2><span class="icon">⚙️</span>插件功能说明</h2>
+      <p>本插件的唯一目的是帮助 Cocos Creator 开发者分析游戏项目中的资源性能，具体包括：</p>
+      <ul>
+        <li>检测纹理、音频、预制体等资源的文件大小</li>
+        <li>分析资源依赖和引用关系</li>
+        <li>标记冗余资源和未使用资源</li>
+        <li>提供资源优化建议和性能评分</li>
+        <li>生成本地资源分析报告</li>
+      </ul>
+      <div class="badge-row">
+        <span class="badge green">✅ 本地运行</span>
+        <span class="badge green">✅ 离线可用</span>
+        <span class="badge green">✅ 不上传数据</span>
+        <span class="badge green">✅ 不收集信息</span>
+      </div>
+    </div>
+
+    <!-- 数据收集说明 -->
+    <div class="card">
+      <h2><span class="icon">🔍</span>数据收集情况</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>数据类型</th>
+            <th>是否收集</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>个人身份信息</td>
+            <td>❌ 不收集</td>
+            <td>不收集姓名、邮箱、账号等任何个人信息</td>
+          </tr>
+          <tr>
+            <td>项目代码与资源文件</td>
+            <td>❌ 不收集</td>
+            <td>项目文件仅在本地读取分析，不上传任何内容</td>
+          </tr>
+          <tr>
+            <td>浏览记录</td>
+            <td>❌ 不收集</td>
+            <td>不读取、不记录用户的浏览历史</td>
+          </tr>
+          <tr>
+            <td>使用行为数据</td>
+            <td>❌ 不收集</td>
+            <td>不追踪用户操作行为，不使用任何埋点或统计服务</td>
+          </tr>
+          <tr>
+            <td>设备信息</td>
+            <td>❌ 不收集</td>
+            <td>不收集操作系统、硬件等设备识别信息</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 权限使用说明 -->
+    <div class="card">
+      <h2><span class="icon">🔐</span>权限使用说明</h2>
+      <p>本插件申请了以下权限，以下是每项权限的用途说明：</p>
+      <table>
+        <thead>
+          <tr>
+            <th>权限名称</th>
+            <th>用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>localhost</code> 主机权限</td>
+            <td>与 Cocos Creator 编辑器本地服务通信，读取当前项目的资源数据，所有通信仅限本地，不经过任何外部网络</td>
+          </tr>
+          <tr>
+            <td><code>storage</code></td>
+            <td>在本地保存用户的分析配置和历史报告，数据仅存储在用户设备上</td>
+          </tr>
+          <tr>
+            <td><code>tabs</code></td>
+            <td>识别当前活动的 Cocos Creator 编辑器页面，不读取页面内容</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="warning-box">
+        ℹ️ 本插件<strong>不使用远程代码</strong>，所有脚本均打包在插件本体中，完全离线运行。
+      </div>
+    </div>
+
+    <!-- 第三方服务 -->
+    <div class="card">
+      <h2><span class="icon">🌐</span>第三方服务</h2>
+      <p>本插件<strong>不集成任何第三方分析、追踪或广告服务</strong>，包括但不限于：</p>
+      <ul>
+        <li>Google Analytics</li>
+        <li>Firebase</li>
+        <li>Sentry</li>
+        <li>任何广告平台</li>
+      </ul>
+      <p style="margin-top: 12px;">插件运行不依赖任何外部服务器，断网状态下可正常使用全部功能。</p>
+    </div>
+
+    <!-- 数据安全 -->
+    <div class="card">
+      <h2><span class="icon">🛡️</span>数据安全</h2>
+      <p>由于本插件不收集任何数据，因此不存在数据泄露或滥用的风险。</p>
+      <ul>
+        <li>所有资源分析结果仅展示在您的浏览器中</li>
+        <li>导出的报告文件保存在您指定的本地路径</li>
+        <li>插件卸载后，本地存储的配置数据将被自动清除</li>
+      </ul>
+    </div>
+
+    <!-- 未成年人保护 -->
+    <div class="card">
+      <h2><span class="icon">👶</span>未成年人保护</h2>
+      <p>
+        本插件面向专业游戏开发者，不针对未成年人提供服务，
+        且由于不收集任何个人数据，不存在涉及未成年人隐私的风险。
+      </p>
+    </div>
+
+    <!-- 政策更新 -->
+    <div class="card">
+      <h2><span class="icon">🔄</span>政策更新</h2>
+      <p>
+        若本隐私权政策发生变更，我们将在此页面更新内容并注明修订日期。
+        建议您定期查阅本页面以了解最新政策。
+      </p>
+      <p>
+        继续使用本插件即表示您同意本隐私权政策的最新版本。
+      </p>
+    </div>
+
+    <!-- 联系我们 -->
+    <div class="card">
+      <h2><span class="icon">📬</span>联系我们</h2>
+      <p>如果您对本隐私权政策有任何疑问，欢迎通过以下方式联系我们：</p>
+      <ul>
+        <li>📧 邮箱：<a href="mailto:your@email.com">your@email.com</a></li>
+        <li>🐙 GitHub：<a href="https://github.com/你的用户名" target="_blank">github.com/你的用户名</a></li>
+      </ul>
+    </div>
+
+    <p class="update-date">本政策最后更新日期：2024 年 1 月 1 日</p>
+
+  </div>
+
+  <footer>
+    © 2024 Cocos Creator 游戏资源性能分析插件 · 保留所有权利
+  </footer>
+
+</body>
+</html>

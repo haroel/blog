@@ -952,7 +952,7 @@ const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 let ready=false, revealing=false, geometry=null;
 const freeGuide=touch?'滑动旋转　·　双指缩放':'拖动旋转　·　滚轮缩放';
 let w,h,time=0,angle=.09,speed=0,last=0;
-let muted=false,started=false,away=false;
+let muted=false,started=false,away=false,pausePending=null;
 const {state:audioState,player:song}=createMusicBox();
 bell.volume=.83;
 function playing(){
@@ -966,7 +966,7 @@ function showMusic(){
 function updatePlayer(){
   const context=song.ctx;
   if(!context)return;
-  if(!audioState.started||!audioState.musicOn||document.hidden||away||context.state!=='running'){
+  if(pausePending||!audioState.started||!audioState.musicOn||document.hidden||away||context.state!=='running'){
     song.stopBgm();
   }else if(song.bgmTimer===null){
     song.startBgm();
@@ -978,6 +978,7 @@ function play(){
   started=true;
   audioState.started=true;
   audioState.musicOn=true;
+  if(pausePending)return;
   try{
     if(!song.ctx){
       if(!song.init())throw Error('Web Audio unavailable');
@@ -994,7 +995,16 @@ function pauseSound(){
   audioState.musicOn=false;
   song.stopBgm();
   bell.pause();
-  if(song.ctx&&song.ctx.state!=='closed')song.ctx.suspend().catch(()=>{});
+  if(song.ctx&&song.ctx.state!=='closed'&&!pausePending){
+    // WebKit can still report running during the next tap. Finish the pause
+    // before applying the most recent playback choice.
+    const settled=()=>{
+      pausePending=null;
+      if(audioState.musicOn)play();
+    };
+    pausePending=song.ctx.suspend();
+    pausePending.then(settled,settled);
+  }
   showMusic();
 }
 function chime(){

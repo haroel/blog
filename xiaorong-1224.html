@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff94c0' d='m20 0 5 14h15L28 23l5 15-13-9-13 9 5-15L0 14h15Z'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Vibes;src:url(eve-1224/holiday.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Song;src:url(eve-1224/snow.woff2?v=7) format("woff2");font-display:swap}
+@font-face{font-family:Song;src:url(eve-1224/snow.woff2?v=8) format("woff2");font-display:swap}
 :root{
   color-scheme:dark;--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);
   --pad:calc(var(--top) + clamp(12px,3vh,35px));--edge:max(4.7vw,env(safe-area-inset-right,0px));
@@ -71,10 +71,10 @@ button svg,img{display:block}
 .wish+.wish{margin-top:.32em}
 .greeting>*{opacity:1;transform:translateY(0);transition:opacity 1.15s,transform 1.15s}
 .greeting .name{transition-delay:.37s}.greeting .wish{transition-delay:.87s}.greeting .desktop{transition-delay:1.22s}
-.showing .greeting>*,.opening .greeting>*{opacity:0;transform:translateY(9px);transition-duration:.32s;transition-delay:0s}
+.enlarged .greeting>*,.showing .greeting>*,.opening .greeting>*{opacity:0;transform:translateY(9px);transition-duration:.32s;transition-delay:0s}
 footer{bottom:calc(var(--bottom) + 4.1vh);width:100%;text-align:center;transition:opacity .6s}
 #directions{color:#eed2e3ba;letter-spacing:.16em;font:400 clamp(11px,1.5vh,16px)/1.5 var(--sans);text-shadow:0 2px 4px #180c16}
-.showing #code,.waiting #code,.opening footer,.flying footer{opacity:0}
+.enlarged #code,.showing #code,.waiting #code,.opening footer,.flying footer{opacity:0}
 .actions,#music{position:absolute;z-index:7;top:var(--pad);right:var(--edge);transition:opacity .4s,visibility .4s}
 .actions{right:calc(var(--edge) + var(--button) + 11px)}
 .actions button,#music{display:flex;justify-content:center;align-items:center;height:var(--button);width:var(--button);
@@ -134,6 +134,12 @@ footer{bottom:calc(var(--bottom) + 4.1vh);width:100%;text-align:center;transitio
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+#signature{position:absolute;z-index:3;top:var(--pad);left:var(--edge);height:var(--button);color:#ffe7f3;
+ font-size:clamp(14px,4vw,19px);pointer-events:none;opacity:0;transition:opacity .28s}
+.enlarged:not(.showing):not(.flying) #signature{opacity:1;transition-delay:.32s}
+.enlarged .actions,.enlarged #music{background:transparent}
+.enlarged #directions{color:#ffe4f1d9;letter-spacing:.1em}
+
 </style>
 </head>
 <body class="opening waiting">
@@ -164,6 +170,7 @@ footer{bottom:calc(var(--bottom) + 4.1vh);width:100%;text-align:center;transitio
     <p class="wish">愿今夜的星光，陪你岁岁平安。</p>
     <p class="wish desktop">平安夜快乐，圣诞快乐！</p>
   </div>
+    <p class="name" id="signature" aria-hidden="true"><span lang="en">To</span> 小容 <svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 25C-13 8 7-4 15 7 23-4 43 8 15 25Z"/></svg></p>
   <div class="actions">
     <button id="skip" type="button">跳过 <svg viewBox="0 0 18 18"><path d="m7 4 5 5-5 5"/></svg></button>
     <button id="replay" type="button" aria-label="重看开场" title="重看开场">
@@ -892,6 +899,7 @@ function makeTree(canvas){
           const along=1-p.y;
           vis=clamp((ribbon-along+.04)*24);
           if(vis<.001)continue;
+          rad*=1-cam.trim*ease((down-.515)/.44);
           rad+=.004*sin(t*1.2+down*13);
           down+=.008*sin(a*1.1+t*.76);
         }
@@ -1042,12 +1050,35 @@ async function invitation(){
 const DEEP=6.3, root=document.body;
 let travel=0,selected=-1,closeUp=0,offset=0,freezeZoom=1,photoWidth=0;
 let forward=false;
+// A phone has two resting views before the camera moves through the tree.
+// The portrait-free link can also move between the two views.
+let enlarged=false,approach=0,nearTree=null;
 function guide(){
   const spin=touch?'滑动旋转':'拖动旋转';
   const tap=touch?'轻点':'点击';
-  const tip=ready?tap+'树身　·　'+spin:freeGuide;
+  let tip=ready?tap+'树身　·　'+spin:freeGuide;
+  if(nearTree){
+    tip=enlarged?(ready?'再点树身看惊喜　·　点空白还原':tap+'还原　·　'+spin):tap+'树身放大　·　'+spin;
+  }
   directions.textContent=selected>=0?(touch?'左右滑动切换　·　轻点返回':'左右键切换　·　点击返回'):
     revealing?tap+'照片放大　·　'+tap+'空白返回':tip;
+  scene.tabIndex=!opening&&(nearTree||ready)?0:-1;
+  scene.setAttribute('aria-label','粉色圣诞树。'+directions.textContent);
+}
+function frameTree(closer,instant=false){
+  enlarged=closer;
+  if(instant||reduced)approach=closer?1:0;
+  zoom=1;speed=0;dirty=true;
+  root.classList.toggle('enlarged',closer);
+  guide();
+}
+function tapTree(){
+  if(opening)enter(true);
+  if(nearTree&&(!enlarged||!ready)){
+    chime();frameTree(!enlarged);
+  }else if(ready){
+    chime();reveal();
+  }
 }
 async function preparePhotos(){
   const urls=await invitation();
@@ -1058,8 +1089,6 @@ async function preparePhotos(){
     btn.onclick=e=>{if(e.detail===0)choose(i)};
   }));
   ready=true;guide();
-  scene.tabIndex=opening?-1:0;
-  scene.setAttribute('aria-label','圣诞树。轻点树身或按回车键看树里的照片。');
 }
 function choose(i){
   if(!revealing||travel<.93)return;
@@ -1093,12 +1122,13 @@ function conceal(reset=false){
 function stepBack(){
   if(selected>=0)choose(selected);
   else if(revealing)conceal();
+  else if(enlarged)frameTree(false);
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){stepBack();return}
-  if(!opening&&ready&&e.target===scene&&['Enter',' '].includes(e.key)&&!e.repeat){
+  if(!opening&&(ready||nearTree)&&e.target===scene&&['Enter',' '].includes(e.key)&&!e.repeat){
     e.preventDefault();play();
-    if(revealing)stepBack();else{chime();reveal()}
+    if(revealing)stepBack();else tapTree();
   }
   if(revealing&&travel>.93&&['ArrowLeft','ArrowRight'].includes(e.key)){
     e.preventDefault();choose(selected===-1?(e.key==='ArrowRight'?1:0):1-selected);
@@ -1201,11 +1231,11 @@ function makeBokeh(){
 }
 const bokeh=makeBokeh();
 function onTree(x,y){
-  if(!geometry||!ready)return false;
+  if(!geometry||(!nearTree&&!ready))return false;
   const {cx,top,size,wide}=geometry;
   const altitude=(y-top)/size;
-  return altitude>-.17 && altitude<1.09 &&
-    Math.abs(x-cx)<=Math.max(34,wide*(.11+.468*clamp(altitude)));
+  return altitude>-.17 && altitude<1.064 &&
+    Math.abs(x-cx)<=Math.max(36,wide*(.11+.468*clamp(altitude))+(nearTree?11:0));
 }
 function twinkle(x,y,r,color){
   ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.15,y-r*.16);ctx.lineTo(x+r*.76,y);
@@ -1263,11 +1293,11 @@ function enter(jump){
   if(jump)elapsed=13;
   root.classList.remove('waiting','opening','assembled');
   $('start').disabled=true;
-  scene.tabIndex=ready?0:-1;dirty=true;
+  guide();dirty=true;
 }
 function begin(){
   if(!waiting&&!revealing&&opening)return;
-  play();conceal(true);speed=0;zoom=viewScale=1;spread=0;
+  play();conceal(true);frameTree(false,true);viewScale=1;spread=0;
   angle=.42;elapsed=0;waiting=false;opening=true;
   root.classList.add('opening');root.classList.remove('waiting','assembled');
   $('start').disabled=true;
@@ -1287,22 +1317,38 @@ function resize(){
     if(c!==$('fir'))c.getContext('2d').setTransform(c.width/w,0,0,c.height/h,0,0);
   }
   const phone=w<=h*1.1,footer=document.querySelector('footer').getBoundingClientRect();
+  const handheld=phone||h<=500||(touch&&h<=580);
+  const insetTop=Math.max(0,parseFloat(getComputedStyle(music).top)-(phone?h*.0238:12));
+  nearTree=null;
   if(phone){
     const caption=document.querySelector('.greeting').offsetHeight;
-    const capY=footer.top-caption-Math.min(h*.042,32);
+    const capY=footer.top-caption-Math.min(h*.032,25);
     root.style.setProperty('--caption',capY+'px');
-    const maxY=capY-h*.058;
-    const minY=music.getBoundingClientRect().bottom+h*.078;
-    const height=Math.min(maxY-minY,w*1.19,h*.581);
-    baseFoot=maxY-(maxY-minY-height)*.23;
+    // The music buttons occupy the outer corners. Only the safe inset
+    // and the heart itself need space above the centre of the tree.
+    const topLimit=insetTop+Math.max(21,h*.042);
+    const maxY=capY-h*.061;
+    const height=Math.min((maxY-topLimit)/1.127,w*1.315,h*.612);
+    baseFoot=maxY-(maxY-topLimit-height*1.127)*.26;
     baseTop=baseFoot-height;
-    treeWidth=Math.min(.84*w,height*.868);
+    treeWidth=Math.min(.863*w,height*.88);
   }else{
     const height=Math.min(.618*h,.401*w);
     baseFoot=h*.54+height*.5;
     baseTop=baseFoot-height;
     treeWidth=Math.min(height*.867,w*.326);
   }
+  if(handheld){
+    // Fit the entire heart and the lower branches between the safe areas.
+    const from=insetTop+Math.max(14,h*.031);
+    const to=footer.top-Math.max(10,h*.019);
+    const height=Math.min((to-from)/1.2,1.69*w);
+    const top=from+.125*height+(to-from-1.2*height)*.5;
+    nearTree={top,height,width:Math.min(w*1.052,height*.894)};
+  }else if(enlarged||approach>0){
+    frameTree(false,true);
+  }
+  guide();
   photoWidth=Math.min(w*.395,h*.288,335);
   memories.style.setProperty('--pw',2*photoWidth+'px');
   dirty=true;
@@ -1366,7 +1412,9 @@ scene.addEventListener('pointerup',e=>{
       if(p.frame!==-1)choose(p.frame);else stepBack();
       return;
     }
-    if(hit){chime();reveal()}else{burst(e.clientX,e.clientY,39);chime()}
+    if(hit)tapTree();
+    else if(enlarged)frameTree(false);
+    else{burst(e.clientX,e.clientY,39);chime()}
   }else if(revealing&&travel>.92){
     const dx=e.clientX-p.sx,dy=e.clientY-p.sy;
     if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.25)choose(selected<0?(dx<0?1:0):1-selected);
@@ -1400,8 +1448,14 @@ function frame(ms){
   if(!points.size&&!reduced&&!waiting){angle+=dt*(.235*(1-.938*deep)+speed);speed*=Math.exp(-dt*3.1)}
   spread=reduced?0:mix(spread,held?1:0,1-Math.exp(-dt*(held?4.7:6.5)));
   viewScale=reduced?zoom:mix(viewScale,zoom,1-Math.exp(-dt*11));
-  const size=baseFoot-baseTop,pivot=.536;
-  const cam=view(deep,treeWidth,size,w*.5,baseTop+size*pivot);
+  approach=reduced?Number(enlarged):clamp(approach+dt*(enlarged?1/.82:-1/.65));
+  const focus=nearTree?ease(approach):0,pivot=.536;
+  const size=mix(baseFoot-baseTop,nearTree?.height??0,focus);
+  const width=mix(treeWidth,nearTree?.width??0,focus);
+  const head=mix(baseTop,nearTree?.top??0,focus);
+  const cam=view(deep,width,size,w*.5,head+size*pivot);
+  // Bring the lowest turn of the ribbon inside the edges on tall screens.
+  cam.trim=focus*Math.max(0,1-w*.848/width);
   const top=cam.originY-cam.height*pivot;
   // Keep the top of the opening spiral below the typewriter on narrow screens.
   cam.source=w<=h*1.1?clamp((music.offsetTop+148-baseTop)/size,.095,.34):-.066;
